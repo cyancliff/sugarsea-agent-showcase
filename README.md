@@ -45,7 +45,7 @@ npm run check
 
 [![SugarSea 回复决策与工具执行（中文版与英文版）](docs/architecture.svg)](docs/architecture.svg)
 
-上排沿处理顺序展示消息入口、事件去重、接话门禁、Agent 回合和交付结算。下排区分静默出口、记忆与工具交互，并列出执行结果对应的三种任务状态。确认未送达只在额度内重试，结果未知时阻塞等待核实。
+上排依次展示消息入口、事件幂等、接话门禁、限时工具循环、来源核验和交付结算。下方单独展示静默出口、范围记忆与只读查找。确认未送达只在额度内重试，回执未知时阻塞等待核实。
 
 [查看完整尺寸的群聊回复图](docs/architecture.svg) · [查看完整尺寸的事件与回执时序图](docs/delivery-sequence.svg) · [代码架构与时序说明](docs/architecture.md)
 
@@ -90,7 +90,7 @@ npm run check
 
 The diagram shows how responsibilities connect in the private service. Public code files are separate contract references, not a complete runnable production service.
 
-The [reply and tool flow](docs/architecture.svg) and [event and delivery sequence](docs/delivery-sequence.svg) are available at full size. The top row follows event intake, deduplication, reply gating, bounded tool use and settlement. Lower rows separate the no-reply path, memory and tool interactions, and effect-to-task-state outcomes. Confirmed non-delivery may be retried within budget. Unknown outcomes remain blocked until reconciled.
+The [reply flow](docs/architecture.svg) and [event and delivery sequence](docs/delivery-sequence.svg) are available at full size. The main line follows event intake, deduplication, reply gating, a bounded tool loop, source validation and settlement. Below are the no-reply path, scoped memory and read-only lookup. Confirmed non-delivery may be retried within budget. An unknown receipt stays blocked until reconciled.
 
 ## 目录与架构 · Repository map
 

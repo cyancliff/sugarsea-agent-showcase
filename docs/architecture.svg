@@ -1,146 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
-<title id="title">回复决策与工具执行 / Reply and tool flow</title>
-<desc id="desc">清晰的生产架构图。平台事件经过幂等处理和回复门禁后，进入限时多轮 Agent loop。范围记忆和只读 lookup 提供上下文。核实引用来源后交由平台执行，并按实际效果设置任务状态。 English labels show the same flow. Scoped recall and read-only tools support the bounded Agent loop. Provenance is checked before delivery. Settlement distinguishes applied, confirmed failure, and unknown effects.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="438" viewBox="0 0 1160 438" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+<title id="title">群聊处理路径 / Reply lifecycle</title>
+<desc id="desc">平台事件经过事件幂等处理和接话门禁，再进入有时限与轮次预算的 Agent 回合。范围记忆提供上下文，只读查找返回观测结果。来源校验通过后进行交付结算。未符合回复条件时保持静默。英文标签概括相同依赖。</desc>
 <defs>
-  <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-    <path d="M1 1L9 5L1 9" fill="none" stroke="#49647e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="flow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1L9 5L1 9" fill="none" stroke="#556b80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-  <marker id="arrow-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-    <path d="M1 1L9 5L1 9" fill="none" stroke="#148078" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="context" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1L9 5L1 9" fill="none" stroke="#178078" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
-  <marker id="arrow-muted" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-    <path d="M1 1L9 5L1 9" fill="none" stroke="#8493a3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <marker id="silent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1L9 5L1 9" fill="none" stroke="#8b98a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
   </marker>
   <style>
-    text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #172b3e }
-    .kicker { font-size: 11px; font-weight: 650; letter-spacing: 1.15px; fill: #64778a }
-    .title { font-size: 27px; font-weight: 680; letter-spacing: -.45px }
-    .title-en { font-size: 19px; font-weight: 500; fill: #55697d }
-    .stage { font-size: 11px; font-weight: 650; letter-spacing: .75px; fill: #718196 }
-    .cn { font-size: 19px; font-weight: 650 }
-    .en { font-size: 13px; font-weight: 500; fill: #586c80 }
-    .file { font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace; font-size: 10.5px; fill: #43586c }
-    .detail { font-size: 12px; fill: #52677b }
-    .mini { font-size: 10.5px; font-weight: 600; letter-spacing: .35px }
-    .card { fill: #fff; stroke: #cbd6e0; stroke-width: 1.35 }
-    .subcard { fill: #fff; stroke: #d1dbe5; stroke-width: 1.2 }
-    .flow { fill: none; stroke: #49647e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow) }
-    .memory-flow { fill: none; stroke: #148078; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow-teal) }
-    .tool-call { fill: none; stroke: #49647e; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow) }
-    .tool-result { fill: none; stroke: #148078; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 5; marker-end: url(#arrow-teal) }
-    .reject { fill: none; stroke: #8493a3; stroke-width: 1.6; stroke-linecap: round; marker-end: url(#arrow-muted) }
+    text { font-family: "Segoe UI", "Helvetica Neue", Arial, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #192d41 }
+    .heading { font-size: 25px; font-weight: 650; letter-spacing: -.35px }
+    .subtitle { font-size: 16px; font-weight: 450; fill: #647689 }
+    .node { fill: #fff; stroke: #cbd5df; stroke-width: 1.2 }
+    .label { font-size: 17px; font-weight: 630 }
+    .detail { font-size: 11.5px; fill: #607286 }
+    .support { fill: #f8fafc; stroke: #d4dde6; stroke-width: 1.1 }
+    .support-label { font-size: 16px; font-weight: 600 }
+    .support-detail { font-size: 11.5px; fill: #607286 }
+    .flow-line { fill: none; stroke: #556b80; stroke-width: 1.7; stroke-linecap: round; marker-end: url(#flow) }
+    .context-line { fill: none; stroke: #178078; stroke-width: 1.7; stroke-linecap: round; marker-end: url(#context) }
+    .tool-line { fill: none; stroke: #556b80; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#flow) }
+    .result-line { fill: none; stroke: #178078; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 5 5; marker-end: url(#context) }
   </style>
 </defs>
-<rect width="1080" height="760" fill="#fff"/>
-<text class="kicker" x="32" y="31">SUGARSEA  /  REFERENCE ARCHITECTURE</text>
-<text class="title" x="32" y="70">回复决策与工具执行</text>
-<text class="title-en" x="300" y="70" lang="en">Reply and tool flow</text>
-<text class="stage" x="1048" y="31" text-anchor="end">SYSTEM FLOW  ·  01</text>
-<path d="M32 88H1048" stroke="#dce3ea" stroke-width="1.2"/>
-<text class="stage" x="32" y="119">REQUEST PATH  /  请求路径</text>
+<rect width="1160" height="438" fill="#fff"/>
+<text class="heading" x="52" y="49">群聊处理路径</text>
+<text class="subtitle" x="230" y="48" lang="en">Reply lifecycle</text>
+<path d="M52 73H1108" stroke="#e0e6ec" stroke-width="1.1"/>
 
-<!-- Five aligned responsibility boundaries. -->
+<!-- Main control flow -->
 <g>
-  <rect class="card" x="28" y="144" width="176" height="170" rx="7"/>
-  <rect x="28" y="144" width="4" height="170" rx="2" fill="#74879a"/>
-  <text class="mini" x="44" y="169" fill="#61758a">01  ·  SURFACE</text>
-  <text class="cn" x="44" y="205">消息入口</text>
-  <text class="en" x="44" y="227" lang="en">Platform surface</text>
-  <path d="M44 242H188" stroke="#e3e8ee"/>
-  <text class="detail" x="44" y="264">QQ 消息 · 心跳</text>
-  <text class="detail" x="44" y="285" lang="en">Message · heartbeat</text>
+  <rect class="node" x="52" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="125" y="157" text-anchor="middle">平台事件</text>
+  <text class="detail" x="125" y="182" text-anchor="middle">QQ 消息 · 心跳</text>
 
-  <rect class="card" x="240" y="144" width="176" height="170" rx="7"/>
-  <rect x="240" y="144" width="4" height="170" rx="2" fill="#3875ae"/>
-  <text class="mini" x="256" y="169" fill="#326899">02  ·  ADMISSION</text>
-  <text class="cn" x="256" y="205">事件幂等</text>
-  <text class="en" x="256" y="227" lang="en">Event deduplication</text>
-  <path d="M256 242H400" stroke="#e3e8ee"/>
-  <text class="file" x="256" y="264">IdempotentEventRunner</text>
-  <text class="file" x="256" y="285">src/agent/event-ledger.ts</text>
+  <rect class="node" x="234" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="307" y="157" text-anchor="middle">事件幂等</text>
+  <text class="detail" x="307" y="182" text-anchor="middle">重复 ID 合并</text>
 
-  <rect class="card" x="452" y="144" width="176" height="170" rx="7"/>
-  <rect x="452" y="144" width="4" height="170" rx="2" fill="#3875ae"/>
-  <text class="mini" x="468" y="169" fill="#326899">03  ·  DECISION</text>
-  <text class="cn" x="468" y="205">接话门禁</text>
-  <text class="en" x="468" y="227" lang="en">Reply eligibility</text>
-  <path d="M468 242H612" stroke="#e3e8ee"/>
-  <text class="file" x="468" y="264">decideReply()</text>
-  <text class="file" x="468" y="285">src/qq/reply-gate.ts</text>
+  <rect class="node" x="416" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="489" y="157" text-anchor="middle">接话门禁</text>
+  <text class="detail" x="489" y="182" text-anchor="middle">符合条件才继续</text>
 
-  <rect class="card" x="664" y="144" width="176" height="170" rx="7"/>
-  <rect x="664" y="144" width="4" height="170" rx="2" fill="#283f58"/>
-  <text class="mini" x="680" y="169" fill="#354b62">04  ·  AGENT CORE</text>
-  <text class="cn" x="680" y="205">受限 Agent 回合</text>
-  <text class="en" x="680" y="227" lang="en">Bounded tool loop</text>
-  <path d="M680 242H824" stroke="#e3e8ee"/>
-  <text class="file" x="680" y="264">runToolLoop()</text>
-  <text class="detail" x="680" y="282">轮次预算 · 统一时限</text>
-  <text x="680" y="301" font-size="10.8" fill="#52677b">source-ID check · 来源核对</text>
+  <rect class="node" x="598" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="671" y="157" text-anchor="middle">Agent 回合</text>
+  <text class="detail" x="671" y="182" text-anchor="middle">轮次预算 · 共享时限</text>
 
-  <rect class="card" x="876" y="144" width="176" height="170" rx="7"/>
-  <rect x="876" y="144" width="4" height="170" rx="2" fill="#a77518"/>
-  <text class="mini" x="892" y="169" fill="#8b641d">05  ·  EFFECT</text>
-  <text class="cn" x="892" y="205">交付与结算</text>
-  <text class="en" x="892" y="227" lang="en">Delivery &amp; settlement</text>
-  <path d="M892 242H1036" stroke="#e3e8ee"/>
-  <text class="file" x="892" y="264">settleEffect()</text>
-  <text class="file" x="892" y="285">src/tasks/settlement.ts</text>
+  <rect class="node" x="780" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="853" y="157" text-anchor="middle">来源校验</text>
+  <text class="detail" x="853" y="182" text-anchor="middle">限于本轮观测来源</text>
+
+  <rect class="node" x="962" y="124" width="146" height="82" rx="5"/>
+  <text class="label" x="1035" y="157" text-anchor="middle">交付结算</text>
+  <text class="detail" x="1035" y="182" text-anchor="middle">回执更新任务状态</text>
 </g>
+<path class="flow-line" d="M198 165H232"/>
+<path class="flow-line" d="M380 165H414"/>
+<path class="flow-line" d="M562 165H596"/>
+<path class="flow-line" d="M744 165H778"/>
+<path class="flow-line" d="M926 165H960"/>
 
-<path class="flow" d="M204 229H238"/>
-<path class="flow" d="M416 229H450"/>
-<path class="flow" d="M628 229H662"/>
-<path class="flow" d="M840 229H874"/>
-<text class="mini" x="540" y="338" text-anchor="middle" fill="#718196">NOT ELIGIBLE</text>
-<path class="reject" d="M540 314V377"/>
-<rect x="465" y="378" width="150" height="68" rx="6" fill="#f7f9fb" stroke="#d1dae3" stroke-width="1.2"/>
-<text x="540" y="407" text-anchor="middle" font-size="16" font-weight="650">保持静默</text>
-<text class="en" x="540" y="428" text-anchor="middle" lang="en">No reply</text>
+<!-- The reply gate may stop the path. -->
+<path d="M489 206V266" fill="none" stroke="#8b98a6" stroke-width="1.5" marker-end="url(#silent)"/>
+<rect x="430" y="267" width="118" height="42" rx="4" fill="#f7f9fb" stroke="#d5dee7" stroke-width="1.1"/>
+<text x="489" y="294" text-anchor="middle" font-size="15" font-weight="570">静默</text>
 
-<!-- Context and tool calls are separate inputs to the bounded model loop. -->
-<text class="stage" x="32" y="485">CONTEXT &amp; TOOL CALLS  /  上下文与工具调用</text>
-<path d="M32 496H1048" stroke="#e0e6ec" stroke-width="1"/>
+<!-- Supporting evidence and read-only lookup. -->
+<rect class="support" x="445" y="350" width="200" height="72" rx="5"/>
+<text class="support-label" x="461" y="378">范围记忆</text>
+<text class="support-detail" x="461" y="402">按用户 / 群聊读取</text>
+<path class="context-line" d="M645 386H660V207"/>
 
-<rect class="subcard" x="438" y="520" width="212" height="112" rx="6"/>
-<rect x="438" y="520" width="3" height="112" rx="1.5" fill="#148078"/>
-<text class="cn" x="455" y="549" font-size="17">范围记忆</text>
-<text class="en" x="455" y="569" lang="en">Scoped memory</text>
-<text class="file" x="455" y="595">src/memory/scoped-memory.ts</text>
-<text class="detail" x="455" y="616">当前范围 · 生效版本</text>
-<path class="memory-flow" d="M650 565H670V315"/>
-<rect x="656" y="470" width="28" height="17" rx="3" fill="#fff"/>
-<text class="mini" x="670" y="482" text-anchor="middle" fill="#148078">READ</text>
+<rect class="support" x="800" y="350" width="212" height="72" rx="5"/>
+<text class="support-label" x="816" y="378">只读查找</text>
+<text class="support-detail" x="816" y="402">工具请求 ↔ 观测结果</text>
+<path class="tool-line" d="M710 207V252H875V348"/>
+<path class="result-line" d="M918 348V276H690V207"/>
 
-<rect class="subcard" x="854" y="520" width="198" height="112" rx="6"/>
-<rect x="854" y="520" width="3" height="112" rx="1.5" fill="#60778d"/>
-<text x="871" y="549" font-size="17" font-weight="650">只读查找</text>
-<text class="en" x="871" y="569" lang="en">Read-only lookup</text>
-<text class="detail" x="871" y="595">lookup(query)</text>
-<text class="detail" x="871" y="616">observations · source IDs</text>
-<path class="tool-call" d="M782 315V357H936V518"/>
-<path class="tool-result" d="M966 518V410H790V315"/>
-<rect x="872" y="341" width="98" height="18" rx="3" fill="#fff"/>
-<text class="mini" x="921" y="354" text-anchor="middle" fill="#49647e">LOOKUP ↓</text>
-<rect x="844" y="374" width="110" height="18" rx="3" fill="#fff"/>
-<text class="mini" x="899" y="387" text-anchor="middle" fill="#148078">RESULT ↑</text>
-
-<text class="stage" x="32" y="674">EFFECT RESULT  →  TASK STATE  /  执行结果与任务状态</text>
-<path d="M32 686H1048" stroke="#e0e6ec" stroke-width="1"/>
-<g>
-  <rect x="32" y="700" width="326" height="45" rx="5" fill="#f4f9f7" stroke="#c8ddd7"/>
-  <rect x="32" y="700" width="3" height="45" rx="1.5" fill="#148078"/>
-  <text class="mini" x="48" y="718" fill="#14756d">APPLIED</text>
-  <text x="48" y="737" font-size="13.5" font-weight="550">已执行 → 完成 · Completed</text>
-
-  <rect x="376" y="700" width="326" height="45" rx="5" fill="#f5f8fb" stroke="#d0dbe5"/>
-  <rect x="376" y="700" width="3" height="45" rx="1.5" fill="#60778d"/>
-  <text class="mini" x="392" y="718" fill="#566d83">NOT APPLIED</text>
-  <text x="392" y="737" font-size="13.5" font-weight="550">确认未执行 → 限次重试 · Retryable</text>
-
-  <rect x="720" y="700" width="328" height="45" rx="5" fill="#fff9ef" stroke="#e6d6b9"/>
-  <rect x="720" y="700" width="3" height="45" rx="1.5" fill="#a77518"/>
-  <text class="mini" x="736" y="718" fill="#8b641d">UNKNOWN</text>
-  <text x="736" y="737" font-size="13.5" font-weight="550">结果未知 → 阻塞核实 · Blocked</text>
-</g>
 </svg>
