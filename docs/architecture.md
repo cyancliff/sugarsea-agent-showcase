@@ -30,6 +30,20 @@ sequenceDiagram
   C->>L: settle outcome
 ```
 
+## Function calling
+
+The [reference loop](../src/agent/tool-loop.ts) accepts a typed model adapter and one read-only function, `lookup`. The [two-lookup test](../tests/tool-loop.test.ts) demonstrates how a single answer can draw from multiple observations.
+
+| Model turn | Model output | What the loop keeps |
+| --- | --- | --- |
+| 1 | Draft text and a request for the meeting room | The tool result “Maple” under source ID `s1` |
+| 2 | Draft text and a request for the meeting time | The tool result “at six” under source ID `s2` |
+| 3 | Final text citing `s1` and `s2` | “Maple at six” and the two matching observations |
+
+The loop discards draft chunks whenever a tool is requested. It issues source IDs locally and checks every structured citation against this run's observations before returning the final text. This checks provenance only. Whether the cited material supports the answer needs a separate evaluation.
+
+With a two-round tool budget, the third model turn can answer but cannot start another lookup. All turns share one deadline. Caller cancellation or expiry stops the loop and signals the active adapter. A late response cannot schedule a follow-up call. Adapters must cooperate to stop work already in progress.
+
 ## Showcase code
 
 `src/` is a small standalone reference slice. It demonstrates selected contracts in executable form. It deliberately omits production adapters, private policy, account wiring, model prompts, and deployment configuration.
