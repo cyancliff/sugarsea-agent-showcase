@@ -7,11 +7,11 @@ SugarSea Assistant 的私有生产服务主要有四个边界。
 3. **Surfaces（平台入口）**把平台事件转换为类型化输入，并将核准的结果交给平台适配器执行。QQ 是其中一种入口。
 4. **Workbench（工作台）**为操作人员提供决策查看、控制和审计界面。
 
-平台适配器位于决策与记忆边界之外。消息成为回复候选，并不保证智能体会发言。动作已执行与任务已获得有效进展也分别记录。
+平台适配器位于决策与记忆边界之外。消息成为回复候选，并不保证智能体会发言。动作已执行与任务已获得有效进展也分别记录。图中展示私有服务各职责的衔接，公开仓库的代码则是分项契约参考实现，并非完整生产服务。
 
 ## 群聊回复路径
 
-下图展示接话门禁、按范围读取记忆、受限工具往返、引用来源核对和交付结算之间的关系。
+上排展示消息入口、事件去重、回复门禁、Agent 回合与交付结算。下排展开静默路径、范围记忆、受限工具往返，以及副作用结果对应的任务状态。
 
 [![SugarSea 群聊回复路径](architecture.svg)](architecture.svg)
 
@@ -34,7 +34,7 @@ The private SugarSea Assistant application is a TypeScript service with four mai
 3. **Surfaces** translate platform events into typed inputs and translate approved outcomes into delivery attempts. QQ is one surface.
 4. **Workbench** provides operator-facing inspection, controls, and audit views.
 
-The design keeps platform adapters outside the decision and memory domains. A message can enter a response candidate path without guaranteeing a reply. Action execution and accepted progress are separate facts.
+The design keeps platform adapters outside the decision and memory domains. A message can enter a response candidate path without guaranteeing a reply. Action execution and accepted progress are separate facts. The figures show how responsibilities connect in the private service. Public modules are separate contract references rather than a complete runnable production service.
 
 ## Event and action lifecycle
 
