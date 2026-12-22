@@ -1,0 +1,260 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="960" height="544" viewBox="0 0 960 544" role="img" aria-labelledby="title description" xml:lang="zh-CN">
+  <title id="title">SugarSea · 群聊回复流程 / Group reply flow</title>
+  <desc id="description">门禁可以让助手保持静默。生成回复时，模型可读取当前范围的记忆并多轮调用只读工具。核对来源编号后才发送。确认未送达时按剩余额度重试，结果未知时暂停核实。 A rejected message gets no reply. Scoped memories and read-only lookups inform model turns. Check source IDs before sending. Only confirmed failures can be retried within budget. Hold unknown outcomes for reconciliation.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif }
+      svg { fill: #102c48 }
+      .name { font-size: 26px; font-weight: 700; letter-spacing: -.8px }
+      .zh { font-size: 22px; font-weight: 700 }
+      .en { font-size: 17px; font-weight: 500; fill: #48617a }
+      .result { font-size: 19px; font-weight: 700 }
+      .route { fill: none; stroke: #236bc2; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; marker-end: url(#arrow) }
+      .return { stroke: #008779; marker-end: url(#back) }
+    </style>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#f0f7ff"/><stop offset=".46" stop-color="#fbfdff"/><stop offset="1" stop-color="#f2f8fc"/>
+    </linearGradient>
+    <linearGradient id="tide">
+      <stop stop-color="#58b9ef" stop-opacity="0"/><stop offset=".58" stop-color="#4093ec"/><stop offset="1" stop-color="#09bcb4"/>
+    </linearGradient>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="9" cy="9" r="1" fill="#709bbd" opacity=".17"/>
+    </pattern>
+    <clipPath id="frame"><rect x="1" y="1" width="958" height="542" rx="22"/></clipPath>
+    <marker id="arrow" markerUnits="userSpaceOnUse" orient="auto" markerWidth="13" markerHeight="14" refX="12" refY="7">
+      <path d="M1 1L12 7 1 13 3.5 7Z" fill="#236bc2"/>
+    </marker>
+    <marker id="back" markerUnits="userSpaceOnUse" orient="auto" markerWidth="13" markerHeight="14" refX="12" refY="7">
+      <path d="M1 1L12 7 1 13 3.5 7Z" fill="#008779"/>
+    </marker>
+    <marker id="stop" markerUnits="userSpaceOnUse" orient="auto" markerWidth="13" markerHeight="14" refX="12" refY="7">
+      <path d="M1 1L12 7 1 13 3.5 7Z" fill="#75889e"/>
+    </marker>
+    <linearGradient id="blue" x1="0" x2=".6" y1="0" y2="1">
+      <stop stop-color="#72e0ff"/><stop offset=".45" stop-color="#3c9bff"/><stop offset="1" stop-color="#1f54cd"/>
+    </linearGradient>
+    <linearGradient id="ocean" x1="0" x2=".8" y1="0" y2="1">
+      <stop stop-color="#44dace"/><stop offset=".58" stop-color="#04a8a0"/><stop offset="1" stop-color="#047881"/>
+    </linearGradient>
+    <linearGradient id="ink" x1=".2" x2=".8" y1="0" y2="1">
+      <stop stop-color="#214f7f"/><stop offset="1" stop-color="#0b2447"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".1" x2=".55" y1="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".62" stop-color="#e6f4ff"/><stop offset="1" stop-color="#bae0ff"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#b0d7f6"/><stop offset=".47" stop-color="#edf8ff"/><stop offset=".53" stop-color="#97bfe7"/><stop offset="1" stop-color="#639bd5"/>
+    </linearGradient>
+    <linearGradient id="aqua" x1=".05" x2=".9" y1=".3" y2=".7">
+      <stop stop-color="#c1fcfa"/><stop offset=".54" stop-color="#58e1e2"/><stop offset="1" stop-color="#3cb8fd"/>
+    </linearGradient>
+    <radialGradient id="shade"><stop stop-color="#3575b9" stop-opacity=".36"/><stop offset="1" stop-color="#4589d1" stop-opacity="0"/></radialGradient>
+
+    <!-- A common isometric base keeps the paths on one plane. -->
+    <g id="base" stroke-linejoin="round">
+      <ellipse cx="0" cy="34" rx="69" ry="33" fill="url(#shade)"/>
+      <path d="M-58 18V26Q-58 30 -52 33L-10 54Q0 59 10 54L52 33Q58 30 58 26V18Z" fill="url(#edge)" stroke="#77a6d7" stroke-width="1.1"/>
+      <path d="M-52 11L-10 -10Q0 -15 10 -10L52 11Q65 18 52 25L10 46Q0 51 -10 46L-52 25Q-65 18 -52 11Z" fill="url(#glass)" stroke="#88b8e4" stroke-width="1.4"/>
+      <path d="M-51 13L-9 -8Q0 -12 9 -8L51 13Q60 18 51 23L9 44Q0 48 -9 44L-51 23Q-60 18 -51 13Z" stroke="#fff" stroke-width="2" fill="none"/>
+      <ellipse cy="19" rx="44" ry="21" fill="url(#shade)"/>
+    </g>
+    <g id="swell" fill="none" stroke="white" stroke-width="3.6" stroke-linecap="round">
+      <path d="M-13 -6Q-7 -11 0 -6T13 -6M-13 1Q-7 -4 0 1T13 1M-13 8Q-7 3 0 8T13 8"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <path d="M0 0H960V544H0Z" fill="url(#sky)"/>
+    <path d="M0 80H960V544H0Z" fill="url(#grid)"/>
+    <g stroke="url(#tide)" fill="none" stroke-width="1.6" opacity=".46">
+      <path d="M538 51C650 -38 698 123 815 27S955 30 998 -21"/>
+      <path d="M538 53C650 -33 696 119 818 29S955 33 998 -15"/>
+      <path d="M538 55C650 -28 694 115 821 31S955 36 998 -9"/>
+      <path d="M538 57C650 -23 692 111 824 33S955 39 998 -3"/>
+      <path d="M538 59C650 -18 690 107 827 35S955 42 998 3"/>
+      <path d="M538 61C650 -13 688 103 830 37S955 45 998 9"/>
+      <path d="M538 63C650 -8 686 99 833 39S955 48 998 15"/>
+      <path d="M538 65C650 -3 684 95 836 41S955 51 998 21"/>
+      <path d="M538 67C650 2 682 91 839 43S955 54 998 27"/>
+      <path d="M538 69C650 7 680 87 842 45S955 57 998 33"/>
+      <path d="M538 71C650 12 678 83 845 47S955 60 998 39"/>
+      <path d="M538 73C650 17 676 79 848 49S955 63 998 45"/>
+      <path d="M538 75C650 22 674 75 851 51S955 66 998 51"/>
+      <path d="M538 77C650 27 672 71 854 53S955 69 998 57"/>
+    </g>
+  </g>
+  <rect x="1" y="1" width="958" height="542" rx="22" fill="none" stroke="#d3e3f2" stroke-width="2"/>
+  <g transform="translate(48 43)">
+    <rect x="-21" y="-21" width="42" height="42" rx="13" fill="url(#blue)"/>
+    <use xlink:href="#swell"/>
+    <text class="name" x="32" y="8">SugarSea</text>
+    <path d="M162 -13V13" stroke="#b3c9dd" stroke-width="2"/>
+    <text class="zh" x="184" y="8">群聊回复流程</text>
+    <text class="en" x="330" y="7" lang="en">Group reply flow</text>
+  </g>
+
+  <!-- Message, eligible candidate, final turn, approved send. -->
+  <path class="route" d="M151 220H212"/>
+  <path class="route" d="M339 220H400"/>
+  <path class="route" d="M540 220H601"/>
+  <path class="route" d="M728 220H789"/>
+  <g text-anchor="middle">
+    <g class="zh">
+      <text x="87" y="115">QQ 群消息</text>
+      <text x="276" y="115">接话门禁</text>
+      <text x="470" y="115">模型回合</text>
+      <text x="664" y="115">核对来源 ID</text>
+      <text x="853" y="115">发送回复</text>
+    </g>
+    <g class="en" lang="en" fill="#48617a">
+      <text x="87" y="139">Group message</text>
+      <text x="276" y="139">Reply gate</text>
+      <text x="470" y="139">Model turn</text>
+      <text x="664" y="139">Source ID check</text>
+      <text x="853" y="139">Send reply</text>
+    </g>
+  </g>
+
+  <!-- No reply, context input, and the request / observation loop. -->
+  <path d="M276 280V285Q276 309 252 309H149Q125 309 125 333V345" fill="none" stroke="#75889e" stroke-width="2.8" stroke-dasharray="6 7" stroke-linecap="round" marker-end="url(#stop)"/>
+  <path class="route return" d="M317 344V334Q317 310 341 310H401Q425 310 425 286V267"/>
+  <path class="route" d="M470 285V307Q470 333 496 333H504Q524 333 524 353"/>
+  <path class="route return" stroke-dasharray="6 6" d="M575 344V324Q575 300 551 300H539Q515 300 515 276V267"/>
+  <g text-anchor="middle">
+    <g class="zh">
+      <text x="125" y="483">保持静默</text>
+      <text x="317" y="483">按范围读取记忆</text>
+      <text x="549" y="483">限次工具调用</text>
+    </g>
+    <g class="en" lang="en">
+      <text x="125" y="508">No reply</text>
+      <text x="317" y="508">Scoped memory</text>
+      <text x="549" y="508">Bounded lookup</text>
+    </g>
+  </g>
+
+  <!-- Two offset message bubbles. -->
+  <g transform="translate(87 218)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <g transform="translate(13 -14) skewY(24)">
+      <path d="M-19 -25H14Q24 -25 24 -15V7Q24 15 16 15V26L3 15H-19Q-28 15 -28 6V-16Q-28 -25 -19 -25Z" fill="#8bbefd" stroke="#3378cb" stroke-width="2"/>
+      <path d="M-18 -24H12Q21 -24 21 -14V5Q21 13 13 13V20L5 13H-18Z" fill="url(#glass)"/>
+    </g>
+    <g transform="translate(-6 -3) skewY(-23)">
+      <path d="M-24 -25H21Q31 -25 31 -15V10Q31 20 21 20H-5L-19 31H-24V20Q-34 20 -34 9V-15Q-34 -25 -24 -25Z" fill="#174eaa" stroke="#1b5bba" stroke-width="1.5"/>
+      <path d="M-24 -27H17Q26 -27 26 -18V7Q26 17 17 17H-10L-24 29V17Q-34 17 -34 7V-17Q-34 -27 -24 -27Z" fill="url(#blue)" stroke="#82ddff" stroke-width="1.4"/>
+      <g fill="#fff"><circle cx="-18" cy="-4" r="3.6"/><circle cx="-4" cy="-4" r="3.6"/><circle cx="10" cy="-4" r="3.6"/></g>
+    </g>
+  </g>
+  <!-- A lifted gate admits candidates. -->
+  <g transform="translate(276 218)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <path d="M-33 10V-13L-23 -17L-13 -13V10L-23 15Z" fill="url(#ink)"/>
+    <path d="M-33 10V-13L-23 -9V15Z" fill="#568bc3"/>
+    <path d="M-33 -13L-23 -17L-13 -13L-23 -8Z" fill="#bce9ff"/>
+    <path d="M14 25V-9L26 -15L38 -9V25L26 31Z" fill="url(#ink)"/>
+    <path d="M14 25V-9L26 -3V31Z" fill="#417bb5"/>
+    <path d="M14 -9L26 -15L38 -9L26 -3Z" fill="#bce9ff"/>
+    <path d="M29 4L35 1" stroke="#50fff5" stroke-width="3"/>
+    <g transform="translate(20 -7) rotate(44)">
+      <rect x="-68" y="-8" width="72" height="13" rx="4" fill="#007679"/>
+      <rect x="-69" y="-5" width="72" height="11" rx="3" fill="url(#ocean)" stroke="#007c87"/>
+      <path d="M-58 -5L-51 6H-44L-51 -5ZM-38 -5L-31 6H-24L-31 -5ZM-18 -5L-11 6H-4L-11 -5Z" fill="#eaffff"/>
+    </g>
+    <ellipse cx="20" cy="-6" rx="6" ry="7" fill="#c9fcff" stroke="#0a7095" stroke-width="2"/>
+    <circle cx="20" cy="-6" r="2.5" fill="#167a96"/>
+  </g>
+  <!-- SugarSea model turn. -->
+  <g transform="translate(470 216)" stroke-linejoin="round">
+    <use xlink:href="#base" transform="scale(1.12)"/>
+    <path d="M-44 20L0 -2L44 20L0 42Z" fill="#4a9fff" opacity=".22"/>
+    <path d="M-38 -37L0 -56L38 -37V7L0 26L-38 7Z" fill="url(#blue)" stroke="#2478d8" stroke-width="2"/>
+    <path d="M0 -18L38 -37V7L0 26Z" fill="url(#ink)" opacity=".68"/>
+    <path d="M-38 -37L0 -56L38 -37L0 -18Z" fill="url(#aqua)" stroke="#baffff" stroke-width="1.5"/>
+    <path d="M-27 -37L0 -50L27 -37L0 -24Z" fill="none" stroke="#e0ffff" stroke-width="1.6"/>
+    <path d="M-16 -37L0 -45L16 -37L0 -29Z" fill="white" opacity=".88"/>
+    <path d="M0 -18V25" stroke="#78e4ff" stroke-width="1.5"/>
+    <use xlink:href="#swell" transform="translate(-19 -6) skewY(27) scale(.93)"/>
+    <g transform="translate(19 -6) skewY(-27)" fill="#87ecff">
+      <circle cx="-8" r="2.3"/><circle r="2.3"/><circle cx="8" r="2.3"/>
+    </g>
+    <path d="M-53 -27L-51 -21L-45 -19L-51 -17L-53 -11L-55 -17L-61 -19L-55 -21ZM51 -51L54 -43L62 -40L54 -37L51 -29L48 -37L40 -40L48 -43Z" fill="#19bfca"/>
+  </g>
+
+  <!-- Source IDs are checked before a send attempt. -->
+  <g transform="translate(664 218)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <g transform="translate(-6 -10) skewY(24)">
+      <path d="M-21 -31L-15 -36H12L29 -19V23L23 28H-21Z" fill="#709fe2" stroke="#2867bc" stroke-width="1.7"/>
+      <path d="M-22 -31H8L23 -16V28H-22Z" fill="url(#glass)" stroke="#3372c9" stroke-width="1.8"/>
+      <path d="M8 -31V-16H23" fill="#87cafa" stroke="#3372c9" stroke-width="1.6"/>
+      <path d="M-13 -12H6M-13 -3H12M-13 6H2" fill="none" stroke="#4987ce" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+    <circle cx="18" cy="12" r="18" fill="url(#ocean)" stroke="#efffff" stroke-width="2.5"/>
+    <path d="M10 12L16 18L27 6" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- Paper plane. -->
+  <g transform="translate(853 218)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <path d="M-45 -12L42 -46L17 16L-6 7L-17 19L-21 -2Z" fill="url(#blue)" stroke="#2365c1" stroke-width="2.2"/>
+    <path d="M-45 -12L42 -46L-21 -2Z" fill="url(#glass)" stroke="#2365c1" stroke-width="1.6"/>
+    <path d="M-21 -2L42 -46L-10 4L-17 19Z" fill="#114ba2"/>
+    <path d="M-10 4L42 -46L17 16Z" fill="url(#blue)" stroke="#82ddff" stroke-width="1.5"/>
+    <path d="M-36 4L-48 12M-29 12L-40 20" fill="none" stroke-linecap="round" stroke="#52b0fa" stroke-width="3.2"/>
+  </g>
+
+  <!-- The quiet exit is independent of generation. -->
+  <g transform="translate(125 395)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <path d="M-35 -13L-22 -19L-9 -19L8 -34L15 -30V24L8 28L-14 10H-25L-35 5Z" fill="#6581a6" stroke="#3b587b" stroke-width="2"/>
+    <path d="M-35 -13L-24 -9V10L-35 5Z" fill="#d0dfec"/>
+    <path d="M-35 -13L-22 -19H-10L-24 -9Z" fill="#c7ddf1"/>
+    <path d="M-24 -9L8 -34V28L-24 10Z" fill="url(#glass)" stroke="#4c7096" stroke-width="2"/>
+    <path d="M26 -16L40 -2M40 -16L26 -2" stroke="#486486" stroke-width="5.6" stroke-linecap="round"/>
+  </g>
+  <!-- Scoped recall uses the current active revision. -->
+  <g transform="translate(317 395)">
+    <use xlink:href="#base"/>
+    <g stroke="#0a848a" stroke-width="1.2">
+      <path d="M-32 -29V13A32 14 0 0 0 32 13V-29Z" fill="url(#ocean)"/>
+      <path d="M-32 -1A32 14 0 0 0 32 -1M-32 -15A32 14 0 0 0 32 -15" fill="none" stroke="#bbffff" stroke-width="2.4"/>
+      <ellipse cy="-29" rx="32" ry="14" fill="url(#aqua)"/>
+      <ellipse cy="-29" rx="23" ry="8" fill="none" stroke="#eff" stroke-width="1.8"/>
+    </g>
+    <g fill="#e1fffc"><circle cx="-19" cy="-11" r="2"/><circle cx="-19" cy="3" r="2"/><circle cx="-19" cy="17" r="2"/></g>
+  </g>
+  <!-- A tool result is an observation for the next turn. -->
+  <g transform="translate(549 395)" stroke-linejoin="round">
+    <use xlink:href="#base"/>
+    <g transform="translate(0 -5) skewY(-21)">
+      <rect x="-33" y="-25" width="69" height="50" rx="7" stroke="#204779" stroke-width="2" fill="#508cc6"/>
+      <rect x="-36" y="-28" width="67" height="50" rx="7" stroke="#2176ba" stroke-width="1.8" fill="url(#ink)"/>
+      <path d="M-35 -15H31" stroke="#79c9ec" stroke-width="1.7"/>
+      <g fill="#80f2ef"><circle cx="-27" cy="-21.5" r="2"/><circle cx="-20" cy="-21.5" r="2"/><circle cx="-13" cy="-21.5" r="2"/></g>
+      <path d="M-19 -5L-9 4L-19 13M-1 13H14" fill="none" stroke="#69f0dc" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- An unknown receipt never takes the retry path. -->
+  <path d="M853 280V284Q853 305 832 305H696Q672 305 672 329V468Q672 484 688 484H701M672 338Q672 354 688 354H701M672 403Q672 419 688 419H701" fill="none" stroke="#829dbb" stroke-width="2.6"/>
+  <g transform="translate(715 354)">
+    <circle r="16" fill="#d0f7ef" stroke="#72cdbc"/>
+    <path d="M-7 0L-2 5L7 -5" fill="none" stroke="#007d67" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="result" x="30" y="-2">已送达，完成</text>
+    <text class="en" x="30" y="20" lang="en">Delivered · Done</text>
+  </g>
+  <g transform="translate(715 419)">
+    <circle r="16" fill="#dceeff" stroke="#85bbf6"/>
+    <path d="M-7 -1A7.5 7.5 0 1 1 -5 5M-8 -7V0H-2" stroke="#175fb3" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text class="result" x="30" y="-2">未送达，限次重试</text>
+    <text class="en" x="30" y="20" lang="en">Not sent · Limited retries</text>
+  </g>
+  <g transform="translate(715 484)">
+    <circle r="16" fill="#fff0cc" stroke="#ebbf65"/>
+    <path d="M-4 -5V5M4 -5V5" stroke="#aa5903" stroke-width="4" stroke-linecap="round"/>
+    <text class="result" x="30" y="-2">结果未知，暂停核实</text>
+    <text class="en" x="30" y="20" lang="en">Unknown · Pause</text>
+  </g>
+</svg>

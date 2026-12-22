@@ -4,7 +4,7 @@
 
 ## 中文
 
-**SugarSea Assistant** 是一个用 TypeScript 开发的常驻个人智能体。心跳或消息事件唤醒它后，它会按用户和群聊范围读取记忆，判断何时适合接话，并在限定时间内调用工具。QQ 是消息入口之一，Web 工作台用于查看决策与交付记录。
+**SugarSea Assistant** 是一个用 TypeScript 开发的常驻个人智能体。心跳或消息事件唤醒它后，会先通过接话门禁判断是否继续处理。通过门禁的候选再按用户或群聊范围读取记忆，并在限定时间内调用工具。QQ 是消息入口之一，Web 工作台用于查看决策与交付记录。
 
 这个仓库用合成数据和可运行的参考代码展示关键设计。完整服务、私人人设、聊天记录和部署配置保留在私有仓库。
 
@@ -39,9 +39,19 @@ npm run check
 
 [架构与时序图](docs/architecture.md) · [工具循环测试](tests/tool-loop.test.ts) · [隐私边界](docs/privacy-and-release-boundary.md)
 
+### 架构图
+
+下面两张图分别展示群聊回复路径，以及事件去重、记忆读取和回执结算的时序。
+
+[![SugarSea 群聊回复路径（中文版与英文版）](docs/architecture.svg)](docs/architecture.svg)
+
+接话门禁可以让消息直接进入静默出口。继续处理的候选才进入模型回合。记忆和限次工具调用分别提供上下文和观测结果。核对来源编号后才发送。确认未送达可以在额度内重试，结果未知则暂停核实。
+
+[查看完整尺寸的群聊回复图](docs/architecture.svg) · [查看完整尺寸的事件与回执时序图](docs/delivery-sequence.svg) · [代码架构与时序说明](docs/architecture.md)
+
 ## English
 
-**SugarSea Assistant** is a long-running personal agent built in TypeScript. Heartbeats and messages wake the agent. It retrieves memories within a user or group scope, decides whether to speak, and calls tools under a shared deadline. QQ is one messaging adapter. A web workbench lets the operator inspect decisions and delivery records.
+**SugarSea Assistant** is a long-running personal agent built in TypeScript. Heartbeats and messages wake the agent. A reply gate decides whether to continue. Eligible candidates retrieve memories within their user or group scope and call tools under a shared deadline. QQ is one messaging adapter. A web workbench lets the operator inspect decisions and delivery records.
 
 This repository contains runnable reference implementations and synthetic fixtures. The full service, private persona, conversations and deployment settings stay private.
 
@@ -76,6 +86,12 @@ npm run check
 
 [Architecture and sequence diagram](docs/architecture.md) · [Tool loop tests](tests/tool-loop.test.ts) · [Privacy boundary](docs/privacy-and-release-boundary.md)
 
+### Architecture diagrams
+
+These figures show the group reply path and the sequence for event deduplication, memory reads and delivery settlement.
+
+The [group reply diagram](docs/architecture.svg) and [event and delivery sequence](docs/delivery-sequence.svg) are available at full size. A message may exit at the reply gate without a response. Scoped memory and bounded lookups supply context and observations on separate branches. Confirmed failures may be retried within budget. Unknown outcomes pause for reconciliation.
+
 ## 目录与架构 · Repository map
 
 | Path | 中文 | English |
@@ -88,16 +104,3 @@ npm run check
 | [tools/](tools/) | 合成检索示例（`npm run evaluate:retrieval`） | Synthetic retrieval demo |
 | [tests/](tests/) | 离线契约测试 | Offline contract tests |
 | [docs/](docs/) | 设计、实验与隐私说明 | Architecture, experiments and privacy |
-
-```mermaid
-flowchart TD
-  E["消息或心跳 · Event or heartbeat"] --> A["Agent Core · Admission"]
-  A --> P["Memory OS · Scoped recall"]
-  P --> D{"接话决策 · Reply gate"}
-  D -->|Skip| S["静默 · No reply"]
-  D -->|Proceed| M["模型回合 · Model turn"]
-  M -->|Lookup| T["受限工具 · Bounded tool"]
-  T -->|Observation| M
-  M -->|Answer| R["来源核对 · Source check"]
-  R -->|Valid| O["交付与结算 · Delivery and settlement"]
-```

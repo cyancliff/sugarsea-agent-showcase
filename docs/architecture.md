@@ -1,6 +1,31 @@
-# Architecture overview
+# 架构说明 · Architecture overview
 
-## Production project shape
+SugarSea Assistant 的私有生产服务主要有四个边界。
+
+1. **Agent Core（智能体核心）**负责接收事件、自主决策、记录动作，并判断任务进展。
+2. **Memory OS（记忆系统）**负责按用户或群聊隔离记忆，管理事实修订、检索与遗忘。
+3. **Surfaces（平台入口）**把平台事件转换为类型化输入，并将核准的结果交给平台适配器执行。QQ 是其中一种入口。
+4. **Workbench（工作台）**为操作人员提供决策查看、控制和审计界面。
+
+平台适配器位于决策与记忆边界之外。消息成为回复候选，并不保证智能体会发言。动作已执行与任务已获得有效进展也分别记录。
+
+## 群聊回复路径
+
+下图展示接话门禁、按范围读取记忆、受限工具往返、引用来源核对和交付结算之间的关系。
+
+[![SugarSea 群聊回复路径](architecture.svg)](architecture.svg)
+
+接话门禁可以让消息直接进入静默出口。只有继续处理的候选才会进入模型回合。按范围读取的记忆和限次工具查找分别给模型提供上下文与观测。工具请求的结果会进入后续模型回合。最终文本必须先通过来源编号核对才能发送。确认未送达时，按重试额度继续尝试；送达结果未知时，将任务阻塞等待核实。
+
+## 事件与交付时序
+
+主图着重说明决策分支。下图展开一个结果未知的交付过程，并区分事件去重、读取范围、持久化发送意图、平台发送尝试及最终结算。
+
+[![SugarSea 事件去重、记忆读取与未知回执的交付时序](delivery-sequence.svg)](delivery-sequence.svg)
+
+## Architecture overview
+
+### Production project shape
 
 The private SugarSea Assistant application is a TypeScript service with four main boundaries:
 
@@ -13,22 +38,7 @@ The design keeps platform adapters outside the decision and memory domains. A me
 
 ## Event and action lifecycle
 
-```mermaid
-sequenceDiagram
-  participant S as Surface
-  participant C as Agent Core
-  participant M as Memory OS
-  participant L as Durable ledger
-  participant D as Delivery adapter
-  S->>C: normalized event + scope
-  C->>L: deduplicate and append event
-  C->>M: bounded context read
-  C->>C: decide and validate action
-  C->>L: persist action intent
-  C->>D: execute through a bounded adapter
-  D-->>C: outcome or receipt
-  C->>L: settle outcome
-```
+The sequence diagram above follows one event through the system. The surface sends a normalized event and scope. Agent Core deduplicates and logs it, reads scoped context, decides whether to act, validates the reply and persists a send intent. It then calls the delivery adapter. A known outcome can be settled immediately. An unknown outcome remains blocked for reconciliation.
 
 ## Function calling
 
