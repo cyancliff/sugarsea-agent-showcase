@@ -17,11 +17,13 @@ SugarSea Assistant 的私有生产服务主要有四个边界。
 
 接话门禁可以让消息直接进入静默出口。只有继续处理的候选才会进入模型回合。按范围读取的记忆和限次工具查找分别给模型提供上下文与观测。工具请求的结果会进入后续模型回合。最终文本必须先通过来源编号核对才能发送。确认未送达时，按重试额度继续尝试；送达结果未知时，将任务阻塞等待核实。
 
-## 事件与交付时序
+## 工具循环时序
 
-主图着重说明决策分支。下图展开一个结果未知的交付过程，并区分事件去重、读取范围、持久化发送意图、平台发送尝试及最终结算。
+下图严格对应公开实现 `runToolLoop()`。模型请求只读查找后，循环检查预算和时限，调用工具，为结果分配本轮来源 ID 并追加到模型历史。之后的模型回合可继续查找，也可返回最终文本和来源 ID。
 
-[![SugarSea 事件去重、记忆读取与未知回执的交付时序](delivery-sequence.svg)](delivery-sequence.svg)
+[![SugarSea 受限工具调用循环](tool-loop-sequence.svg)](tool-loop-sequence.svg)
+
+只有引用本轮实际来源的最终文本会返回为已回答。该检查只验证来源 ID 是否属于本轮，并不判断证据是否足以支持回答。取消、超时、预算耗尽和无效来源均不会作为已验证答案返回。
 
 ## Architecture overview
 
@@ -36,9 +38,9 @@ The private SugarSea Assistant application is a TypeScript service with four mai
 
 The design keeps platform adapters outside the decision and memory domains. A message can enter a response candidate path without guaranteeing a reply. Action execution and accepted progress are separate facts. The figures show how responsibilities connect in the private service. Public modules are separate contract references rather than a complete runnable production service.
 
-## Event and action lifecycle
+## Tool-loop sequence
 
-The sequence diagram above follows one event through the system. The surface sends a normalized event and scope. Agent Core deduplicates and logs it, reads scoped context, decides whether to act, validates the reply and persists a send intent. It then calls the delivery adapter. A known outcome can be settled immediately. An unknown outcome remains blocked for reconciliation.
+The sequence diagram follows the public `runToolLoop()` contract. After a model tool request, the loop checks budget and deadline, calls the read-only lookup, assigns a source ID locally and adds the result to model history. Later turns can make another lookup or return final text and source IDs. Draft stream chunks from tool-request turns are discarded. Only a final response whose cited source IDs exist in this run is returned as answered. This verifies provenance, not whether the evidence is sufficient to support the answer.
 
 ## Function calling
 

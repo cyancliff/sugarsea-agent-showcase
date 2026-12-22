@@ -47,7 +47,7 @@ npm run check
 
 上排依次展示消息入口、事件幂等、接话门禁、限时工具循环、来源核验和交付结算。下方单独展示静默出口、范围记忆与只读查找。确认未送达只在额度内重试，回执未知时阻塞等待核实。
 
-[查看完整尺寸的群聊回复图](docs/architecture.svg) · [查看完整尺寸的事件与回执时序图](docs/delivery-sequence.svg) · [代码架构与时序说明](docs/architecture.md)
+[查看完整尺寸的群聊回复图](docs/architecture.svg) · [查看完整尺寸的工具调用时序图](docs/tool-loop-sequence.svg) · [代码架构与时序说明](docs/architecture.md)
 
 ## English
 
@@ -90,13 +90,13 @@ npm run check
 
 The diagram shows how responsibilities connect in the private service. Public code files are separate contract references, not a complete runnable production service.
 
-The [reply flow](docs/architecture.svg) and [event and delivery sequence](docs/delivery-sequence.svg) are available at full size. The main line follows event intake, deduplication, reply gating, a bounded tool loop, source validation and settlement. Below are the no-reply path, scoped memory and read-only lookup. Confirmed non-delivery may be retried within budget. An unknown receipt stays blocked until reconciled.
+The [reply flow](docs/architecture.svg) and [tool-loop sequence](docs/tool-loop-sequence.svg) are available at full size. The sequence is scoped to the public `runToolLoop()` contract through lookup, local source-ID assignment, another model turn and final source validation. Delivery settlement remains a separate concern. Confirmed non-delivery may be retried within budget, while unknown outcomes stay blocked until reconciled.
 
 ## 目录与架构 · Repository map
 
 | Path | 中文 | English |
 | --- | --- | --- |
-| [src/agent/](src/agent/) | 事件去重、执行时限、多轮工具调用 | Event deduplication, tick deadlines and tool use |
+| [src/agent/](src/agent/) | 事件去重、执行时限、多轮工具调用 | Event idempotency, tick deadlines and tool calls |
 | [src/memory/](src/memory/) | 记忆范围、修订与遗忘 | Scoped recall, corrections and forgetting |
 | [src/qq/](src/qq/) | 接话条件与原因码 | Reply eligibility and reason codes |
 | [src/tasks/](src/tasks/) | 交付结果与重试策略 | Delivery outcomes and retry policy |
